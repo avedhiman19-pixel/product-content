@@ -167,8 +167,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #3A86FF;outline-offset:3p
 </div>
 </section>
 <section id="contact" style="max-width: 1160px; margin: 0 auto; padding: 70px 32px 64px">
-<div style="position: relative; background: linear-gradient(120deg, #FF5A5F, #FFC93C); border-radius: 36px; padding: clamp(32px, 6vw, 60px); display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between">
-<div style="position: absolute; top: -78px; right: 56px; width: 120px; transform: rotate(6deg)"><svg viewBox="0 0 230 240" width="120" role="img" aria-label="Illustration of Avantika" style="display: block; max-width: 100%; height: auto; " xmlns="http://www.w3.org/2000/svg">
+<div style="position: relative; background: linear-gradient(120deg, #FF5A5F, #FFC93C); border-radius: 36px; padding: 64px clamp(28px, 6vw, 60px) clamp(32px, 6vw, 60px); display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between">
+<div style="position: absolute; top: -74px; right: 24px; width: 108px; transform: rotate(6deg)"><svg viewBox="0 0 230 240" width="120" role="img" aria-label="Illustration of Avantika" style="display: block; max-width: 100%; height: auto; " xmlns="http://www.w3.org/2000/svg">
 
 <path d="M70 104 Q58 40 110 36 Q162 40 154 104 L152 158 Q104 168 84 142 Q72 128 70 104 Z" fill="#141014"/>
 <path d="M38 240 Q42 172 110 165 Q178 172 182 240 Z" fill="#FBFAF6" stroke="#D6D0C4" stroke-width="2"/>
@@ -194,8 +194,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #3A86FF;outline-offset:3p
 <path d="M178 70 h34 a8 8 0 0 1 8 8 v16 a8 8 0 0 1 -8 8 h-24 l-8 8 v-8 a8 8 0 0 1 -8 -8 v-16 a8 8 0 0 1 8 -8z" fill="#FFFFFF" stroke="#1B1B2F" stroke-width="2.5"/><circle cx="187" cy="86" r="3" fill="#1B1B2F"/><circle cx="197" cy="86" r="3" fill="#1B1B2F"/><circle cx="207" cy="86" r="3" fill="#1B1B2F"/>
 </svg></div>
 <h2 style="margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.05; font-weight: 800; flex: 999 1 420px">Need content people come back to? Let's talk.</h2>
-<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px">
+<div style="flex: 1 1 330px; max-width: 380px; display: flex; flex-direction: column; gap: 10px">
 <a href="mailto:avantika.dhiman@proton.me?subject=Hi%20Avantika" style="background: #1B1B2F; color: #FFFFFF; padding: 15px 24px; border-radius: 999px; font-weight: 700; text-decoration: none; text-align: center">Contact me ✉️</a>
+<div style="display: flex; gap: 8px; align-items: center; justify-content: center; background: rgba(255,255,255,0.55); border-radius: 999px; padding: 6px 6px 6px 16px"><span style="font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0">avantika.dhiman@proton.me</span><button type="button" onClick="{{ copyEmail }}" style="flex: 0 0 auto; border: 0; cursor: pointer; background: #FFFFFF; color: #1B1B2F; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 700">{{ copyLabel }}</button></div>
 <a href="https://www.linkedin.com/in/avantikadhiman" target="_blank" rel="noopener" style="background: #FFFFFF; color: #1B1B2F; padding: 14px 24px; border-radius: 999px; font-weight: 700; text-decoration: none; text-align: center">LinkedIn ↗</a>
 </div>
 </div>
@@ -328,7 +329,7 @@ const PILL_OFF = { bg: 'transparent', color: '#4A4A63' };
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tool: 'jb', goal: 0, lang: 'en', shown: 0, sample: 0, result: -1, checking: false };
+    this.state = { tool: 'jb', goal: 0, lang: 'en', shown: 0, sample: 0, result: -1, checking: false, copied: false };
   }
   componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.ct); }
   reduced() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -349,11 +350,23 @@ class Component extends DCLogic {
     this.setState({ checking: true, result: -1 });
     this.ct = setTimeout(() => this.setState({ checking: false, result: i }), 900);
   }
+  fallbackCopy(t) {
+    try { const x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = '0'; document.body.appendChild(x); x.select(); document.execCommand('copy'); x.remove(); } catch (e) {}
+  }
   renderVals() {
     const s = this.state;
     const g = GOALS[s.goal];
     const res = s.result > -1 ? SAMPLES[s.result] : null;
+    const copyEmail = () => {
+      const t = 'avantika.dhiman@proton.me';
+      const done = () => { this.setState({ copied: true }); clearTimeout(this.cp); this.cp = setTimeout(() => this.setState({ copied: false }), 2000); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, () => { this.fallbackCopy(t); done(); }); return; }
+      } catch (e) {}
+      this.fallbackCopy(t); done();
+    };
     return {
+      copyEmail, copyLabel: s.copied ? 'Copied! ✓' : 'Copy email',
       tabJB: s.tool === 'jb' ? PILL_ON : PILL_OFF, tabFB: s.tool === 'fb' ? PILL_ON : PILL_OFF,
       pickJB: () => this.setState({ tool: 'jb' }), pickFB: () => this.setState({ tool: 'fb' }),
       isJB: s.tool === 'jb', isFB: s.tool === 'fb',
