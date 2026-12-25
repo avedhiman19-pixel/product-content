@@ -1,3 +1,3 @@
-# Avantika Dhiman - portfolio (Content Lead)
+# Avantika Dhiman - portfolio
 
-Upload everything here, including the img folder, to the GitHub repository connected to Vercel.
+Upload index.html, og.png and favicon.svg to the GitHub repository, then commit.
